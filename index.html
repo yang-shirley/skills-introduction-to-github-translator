@@ -1,0 +1,493 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>English to Japanese Translator</title>
+<style>
+  :root {
+    --bg-gradient-start: #4f46e5;
+    --bg-gradient-end: #06b6d4;
+    --card-bg: #ffffff;
+    --text-dark: #1e293b;
+    --text-muted: #64748b;
+    --polite-color: #2563eb;
+    --casual-color: #16a34a;
+    --slang-color: #db2777;
+    --radius: 14px;
+  }
+
+  * {
+    box-sizing: border-box;
+  }
+
+  body {
+    margin: 0;
+    min-height: 100vh;
+    font-family: "Segoe UI", "Helvetica Neue", Arial, sans-serif;
+    background: linear-gradient(135deg, var(--bg-gradient-start), var(--bg-gradient-end));
+    color: var(--text-dark);
+    padding: 32px 16px 64px;
+  }
+
+  .container {
+    max-width: 960px;
+    margin: 0 auto;
+  }
+
+  header {
+    text-align: center;
+    color: #ffffff;
+    margin-bottom: 28px;
+  }
+
+  header h1 {
+    margin: 0 0 8px;
+    font-size: 2.2rem;
+  }
+
+  header p {
+    margin: 0;
+    opacity: 0.9;
+    font-size: 1rem;
+  }
+
+  .input-panel {
+    background: var(--card-bg);
+    border-radius: var(--radius);
+    box-shadow: 0 10px 30px rgba(0, 0, 0, 0.15);
+    padding: 24px;
+    margin-bottom: 32px;
+  }
+
+  .input-panel label {
+    display: block;
+    font-weight: 600;
+    margin-bottom: 8px;
+    color: var(--text-dark);
+  }
+
+  #english-input {
+    width: 100%;
+    min-height: 100px;
+    resize: vertical;
+    padding: 14px;
+    font-size: 1rem;
+    border-radius: 10px;
+    border: 2px solid #e2e8f0;
+    font-family: inherit;
+    transition: border-color 0.2s ease;
+  }
+
+  #english-input:focus {
+    outline: none;
+    border-color: var(--bg-gradient-start);
+  }
+
+  .controls {
+    display: flex;
+    justify-content: flex-end;
+    margin-top: 16px;
+  }
+
+  #translate-btn {
+    background: linear-gradient(135deg, var(--bg-gradient-start), var(--bg-gradient-end));
+    color: #fff;
+    border: none;
+    padding: 12px 32px;
+    font-size: 1rem;
+    font-weight: 600;
+    border-radius: 10px;
+    cursor: pointer;
+    transition: transform 0.15s ease, box-shadow 0.15s ease;
+  }
+
+  #translate-btn:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 6px 16px rgba(0, 0, 0, 0.25);
+  }
+
+  #translate-btn:active {
+    transform: translateY(0);
+  }
+
+  #status-message {
+    color: #fff;
+    text-align: center;
+    margin-bottom: 16px;
+    min-height: 1.2em;
+    font-weight: 500;
+  }
+
+  .cards {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+    gap: 20px;
+  }
+
+  .card {
+    background: var(--card-bg);
+    border-radius: var(--radius);
+    box-shadow: 0 10px 30px rgba(0, 0, 0, 0.15);
+    padding: 22px;
+    display: flex;
+    flex-direction: column;
+    border-top: 6px solid var(--accent-color, var(--polite-color));
+  }
+
+  .card.polite { --accent-color: var(--polite-color); }
+  .card.casual { --accent-color: var(--casual-color); }
+  .card.slang { --accent-color: var(--slang-color); }
+
+  .card-label {
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+    font-size: 0.78rem;
+    font-weight: 700;
+    color: var(--accent-color);
+    margin-bottom: 4px;
+  }
+
+  .card-subtitle {
+    font-size: 0.82rem;
+    color: var(--text-muted);
+    margin-bottom: 16px;
+  }
+
+  .japanese-text {
+    font-size: 1.9rem;
+    font-weight: 600;
+    margin-bottom: 6px;
+    word-break: break-word;
+  }
+
+  .romaji-text {
+    font-size: 1rem;
+    color: var(--text-muted);
+    font-style: italic;
+    margin-bottom: 18px;
+  }
+
+  .listen-btn {
+    align-self: flex-start;
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    background: #fff;
+    border: 2px solid var(--accent-color);
+    color: var(--accent-color);
+    padding: 8px 16px;
+    border-radius: 999px;
+    font-weight: 600;
+    cursor: pointer;
+    font-size: 0.9rem;
+    transition: background 0.15s ease, color 0.15s ease;
+  }
+
+  .listen-btn:hover {
+    background: var(--accent-color);
+    color: #fff;
+  }
+
+  .hidden {
+    display: none;
+  }
+
+  footer {
+    text-align: center;
+    color: rgba(255, 255, 255, 0.8);
+    font-size: 0.8rem;
+    margin-top: 40px;
+  }
+</style>
+</head>
+<body>
+  <div class="container">
+    <header>
+      <h1>🇯🇵 English → Japanese Translator</h1>
+      <p>Type an English word or phrase and hear three different politeness levels.</p>
+    </header>
+
+    <div class="input-panel">
+      <label for="english-input">English word or phrase</label>
+      <textarea id="english-input" placeholder="e.g. Thank you, Good morning, See you later..."></textarea>
+      <div class="controls">
+        <button id="translate-btn" type="button">Translate</button>
+      </div>
+    </div>
+
+    <p id="status-message"></p>
+
+    <section id="cards" class="cards hidden">
+      <article class="card polite">
+        <div class="card-label">Polite / Standard</div>
+        <div class="card-subtitle">Everyday interactions with strangers, colleagues, staff</div>
+        <div class="japanese-text" id="polite-japanese">—</div>
+        <div class="romaji-text" id="polite-romaji">—</div>
+        <button class="listen-btn" type="button" data-target="polite">🔊 Listen</button>
+      </article>
+
+      <article class="card casual">
+        <div class="card-label">Casual</div>
+        <div class="card-subtitle">For close friends, family, and peers (plain/informal)</div>
+        <div class="japanese-text" id="casual-japanese">—</div>
+        <div class="romaji-text" id="casual-romaji">—</div>
+        <button class="listen-btn" type="button" data-target="casual">🔊 Listen</button>
+      </article>
+
+      <article class="card slang">
+        <div class="card-label">Very Casual / Slang</div>
+        <div class="card-subtitle">Conversational shortcuts used amongst close friends and family</div>
+        <div class="japanese-text" id="slang-japanese">—</div>
+        <div class="romaji-text" id="slang-romaji">—</div>
+        <button class="listen-btn" type="button" data-target="slang">🔊 Listen</button>
+      </article>
+    </section>
+
+    <footer>
+      Audio playback uses your browser's built-in Web Speech API (Japanese voice). Availability of Japanese voices varies by browser/OS.
+    </footer>
+  </div>
+
+<script>
+  // A small curated dictionary of common English words/phrases mapped to
+  // three Japanese politeness levels. Keys are normalized (lowercase, trimmed).
+  const TRANSLATIONS = {
+    "hello": {
+      polite: { jp: "こんにちは", romaji: "Konnichiwa" },
+      casual: { jp: "やあ", romaji: "Yaa" },
+      slang: { jp: "よっ", romaji: "Yo'" }
+    },
+    "hi": {
+      polite: { jp: "こんにちは", romaji: "Konnichiwa" },
+      casual: { jp: "やあ", romaji: "Yaa" },
+      slang: { jp: "よっ", romaji: "Yo'" }
+    },
+    "thank you": {
+      polite: { jp: "ありがとうございます", romaji: "Arigatou gozaimasu" },
+      casual: { jp: "ありがとう", romaji: "Arigatou" },
+      slang: { jp: "サンキュー", romaji: "Sankyuu" }
+    },
+    "thanks": {
+      polite: { jp: "ありがとうございます", romaji: "Arigatou gozaimasu" },
+      casual: { jp: "ありがとう", romaji: "Arigatou" },
+      slang: { jp: "サンキュー", romaji: "Sankyuu" }
+    },
+    "goodbye": {
+      polite: { jp: "さようなら", romaji: "Sayounara" },
+      casual: { jp: "またね", romaji: "Mata ne" },
+      slang: { jp: "またな", romaji: "Mata na" }
+    },
+    "bye": {
+      polite: { jp: "さようなら", romaji: "Sayounara" },
+      casual: { jp: "またね", romaji: "Mata ne" },
+      slang: { jp: "またな", romaji: "Mata na" }
+    },
+    "yes": {
+      polite: { jp: "はい", romaji: "Hai" },
+      casual: { jp: "うん", romaji: "Un" },
+      slang: { jp: "おう", romaji: "Ou" }
+    },
+    "no": {
+      polite: { jp: "いいえ", romaji: "Iie" },
+      casual: { jp: "ううん", romaji: "Uun" },
+      slang: { jp: "ないない", romaji: "Nai nai" }
+    },
+    "sorry": {
+      polite: { jp: "申し訳ございません", romaji: "Moushiwake gozaimasen" },
+      casual: { jp: "ごめんね", romaji: "Gomen ne" },
+      slang: { jp: "ごめん", romaji: "Gomen" }
+    },
+    "excuse me": {
+      polite: { jp: "失礼します", romaji: "Shitsurei shimasu" },
+      casual: { jp: "ごめんね", romaji: "Gomen ne" },
+      slang: { jp: "わりぃ", romaji: "Warii" }
+    },
+    "please": {
+      polite: { jp: "お願いします", romaji: "Onegaishimasu" },
+      casual: { jp: "お願い", romaji: "Onegai" },
+      slang: { jp: "たのむ", romaji: "Tanomu" }
+    },
+    "good morning": {
+      polite: { jp: "おはようございます", romaji: "Ohayou gozaimasu" },
+      casual: { jp: "おはよう", romaji: "Ohayou" },
+      slang: { jp: "オハヨ", romaji: "Ohayo" }
+    },
+    "good night": {
+      polite: { jp: "おやすみなさい", romaji: "Oyasuminasai" },
+      casual: { jp: "おやすみ", romaji: "Oyasumi" },
+      slang: { jp: "おやすー", romaji: "Oyasuu" }
+    },
+    "how are you": {
+      polite: { jp: "お元気ですか", romaji: "Ogenki desu ka" },
+      casual: { jp: "元気？", romaji: "Genki?" },
+      slang: { jp: "調子どう？", romaji: "Choushi dou?" }
+    },
+    "i love you": {
+      polite: { jp: "愛しています", romaji: "Aishiteimasu" },
+      casual: { jp: "好きだよ", romaji: "Suki da yo" },
+      slang: { jp: "愛してる", romaji: "Aishiteru" }
+    },
+    "see you later": {
+      polite: { jp: "また会いましょう", romaji: "Mata aimashou" },
+      casual: { jp: "またね", romaji: "Mata ne" },
+      slang: { jp: "またあとで", romaji: "Mata atode" }
+    },
+    "what's up": {
+      polite: { jp: "お変わりありませんか", romaji: "Okawari arimasen ka" },
+      casual: { jp: "最近どう？", romaji: "Saikin dou?" },
+      slang: { jp: "調子は？", romaji: "Choushi wa?" }
+    },
+    "delicious": {
+      polite: { jp: "美味しいです", romaji: "Oishii desu" },
+      casual: { jp: "美味しい", romaji: "Oishii" },
+      slang: { jp: "うまっ", romaji: "Umaa" }
+    },
+    "cute": {
+      polite: { jp: "可愛らしいです", romaji: "Kawairashii desu" },
+      casual: { jp: "可愛い", romaji: "Kawaii" },
+      slang: { jp: "かわいー", romaji: "Kawaii" }
+    },
+    "welcome": {
+      polite: { jp: "ようこそいらっしゃいました", romaji: "Youkoso irasshaimashita" },
+      casual: { jp: "ようこそ", romaji: "Youkoso" },
+      slang: { jp: "よく来たね", romaji: "Yoku kita ne" }
+    },
+    "cheers": {
+      polite: { jp: "乾杯いたしましょう", romaji: "Kanpai itashimashou" },
+      casual: { jp: "乾杯", romaji: "Kanpai" },
+      slang: { jp: "かんぱーい", romaji: "Kanpaai" }
+    },
+    "let's eat": {
+      polite: { jp: "いただきましょう", romaji: "Itadakimashou" },
+      casual: { jp: "食べよう", romaji: "Tabeyou" },
+      slang: { jp: "食おうぜ", romaji: "Kuou ze" }
+    },
+    "i'm tired": {
+      polite: { jp: "疲れました", romaji: "Tsukaremashita" },
+      casual: { jp: "疲れた", romaji: "Tsukareta" },
+      slang: { jp: "つかれたー", romaji: "Tsukaretaa" }
+    },
+    "i'm hungry": {
+      polite: { jp: "お腹が空きました", romaji: "Onaka ga sukimashita" },
+      casual: { jp: "お腹すいた", romaji: "Onaka suita" },
+      slang: { jp: "腹減った", romaji: "Hara hetta" }
+    },
+    "congratulations": {
+      polite: { jp: "おめでとうございます", romaji: "Omedetou gozaimasu" },
+      casual: { jp: "おめでとう", romaji: "Omedetou" },
+      slang: { jp: "おめ！", romaji: "Ome!" }
+    },
+    "let's go": {
+      polite: { jp: "参りましょう", romaji: "Mairimashou" },
+      casual: { jp: "行こう", romaji: "Ikou" },
+      slang: { jp: "行こうぜ", romaji: "Ikou ze" }
+    },
+    "i understand": {
+      polite: { jp: "承知いたしました", romaji: "Shouchi itashimashita" },
+      casual: { jp: "わかった", romaji: "Wakatta" },
+      slang: { jp: "りょ", romaji: "Ryo" }
+    },
+    "ok": {
+      polite: { jp: "承知いたしました", romaji: "Shouchi itashimashita" },
+      casual: { jp: "わかった", romaji: "Wakatta" },
+      slang: { jp: "りょ", romaji: "Ryo" }
+    },
+    "water": {
+      polite: { jp: "お水", romaji: "Omizu" },
+      casual: { jp: "水", romaji: "Mizu" },
+      slang: { jp: "みずー", romaji: "Mizuu" }
+    },
+    "friend": {
+      polite: { jp: "お友達", romaji: "Otomodachi" },
+      casual: { jp: "友達", romaji: "Tomodachi" },
+      slang: { jp: "ダチ", romaji: "Dachi" }
+    }
+  };
+
+  const englishInput = document.getElementById("english-input");
+  const translateBtn = document.getElementById("translate-btn");
+  const statusMessage = document.getElementById("status-message");
+  const cardsSection = document.getElementById("cards");
+
+  function normalize(text) {
+    return text
+      .trim()
+      .toLowerCase()
+      .replace(/[.,!?;:]+$/g, "")
+      .replace(/\s+/g, " ");
+  }
+
+  function findTranslation(text) {
+    const key = normalize(text);
+    if (TRANSLATIONS[key]) {
+      return TRANSLATIONS[key];
+    }
+    // Try without an apostrophe variant (e.g. "whats up" vs "what's up")
+    const noApostrophe = key.replace(/'/g, "");
+    for (const dictKey of Object.keys(TRANSLATIONS)) {
+      if (dictKey.replace(/'/g, "") === noApostrophe) {
+        return TRANSLATIONS[dictKey];
+      }
+    }
+    return null;
+  }
+
+  function updateCard(level, data) {
+    document.getElementById(`${level}-japanese`).textContent = data.jp;
+    document.getElementById(`${level}-romaji`).textContent = data.romaji;
+  }
+
+  function speakJapanese(text) {
+    if (!("speechSynthesis" in window)) {
+      statusMessage.textContent = "Sorry, your browser does not support the Web Speech API.";
+      return;
+    }
+    const utterance = new SpeechSynthesisUtterance(text);
+    utterance.lang = "ja-JP";
+    window.speechSynthesis.cancel();
+    window.speechSynthesis.speak(utterance);
+  }
+
+  function handleTranslate() {
+    const text = englishInput.value;
+    if (!normalize(text)) {
+      statusMessage.textContent = "Please type an English word or phrase first.";
+      cardsSection.classList.add("hidden");
+      return;
+    }
+
+    const translation = findTranslation(text);
+
+    if (!translation) {
+      statusMessage.textContent =
+        `No translation found for "${text.trim()}". Try phrases like "thank you", "hello", "good morning", or "i love you".`;
+      cardsSection.classList.add("hidden");
+      return;
+    }
+
+    statusMessage.textContent = "";
+    updateCard("polite", translation.polite);
+    updateCard("casual", translation.casual);
+    updateCard("slang", translation.slang);
+    cardsSection.classList.remove("hidden");
+  }
+
+  translateBtn.addEventListener("click", handleTranslate);
+
+  englishInput.addEventListener("keydown", (event) => {
+    if (event.key === "Enter" && (event.metaKey || event.ctrlKey)) {
+      handleTranslate();
+    }
+  });
+
+  cardsSection.addEventListener("click", (event) => {
+    const button = event.target.closest(".listen-btn");
+    if (!button) return;
+    const level = button.dataset.target;
+    const japaneseText = document.getElementById(`${level}-japanese`).textContent;
+    speakJapanese(japaneseText);
+  });
+</script>
+</body>
+</html>
