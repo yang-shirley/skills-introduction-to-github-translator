@@ -346,7 +346,7 @@
     "cute": {
       polite: { jp: "可愛らしいです", romaji: "Kawairashii desu" },
       casual: { jp: "可愛い", romaji: "Kawaii" },
-      slang: { jp: "かわいー", romaji: "Kawaii" }
+      slang: { jp: "かわいー", romaji: "Kawaiii" }
     },
     "welcome": {
       polite: { jp: "ようこそいらっしゃいました", romaji: "Youkoso irasshaimashita" },
@@ -439,6 +439,9 @@
   }
 
   function speakJapanese(text) {
+    if (!text || text === "—") {
+      return;
+    }
     if (!("speechSynthesis" in window)) {
       statusMessage.textContent = "Sorry, your browser does not support the Web Speech API.";
       return;
